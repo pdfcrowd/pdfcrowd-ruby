@@ -52,8 +52,8 @@ module Pdfcrowd
       error_match = @error.match(/^(\d+)\.(\d+)\s+-\s+(.*?)(?:\s+Documentation link:\s+(.*))?$/) ||
                     @error.scan(/^(\d+)\.(\d+)\s+-\s+(.*?)(?:\s+Documentation link:\s+(.*))?$/m)
       if error_match and error_match != []
-          @http_code = error_match[1]
-          @reason_code = error_match[2]
+          @http_code = error_match[1].to_i
+          @reason_code = error_match[2].to_i
           @message = error_match[3]
           @doc_link = error_match[4] || ''
       else
@@ -558,7 +558,7 @@ end
 module Pdfcrowd
     HOST = ENV["PDFCROWD_HOST"] || 'api.pdfcrowd.com'
     MULTIPART_BOUNDARY = '----------ThIs_Is_tHe_bOUnDary_$'
-    CLIENT_VERSION = '6.7.1'
+    CLIENT_VERSION = '6.7.2'
 
     class ConnectionHelper
         def initialize(user_name, api_key)
@@ -569,7 +569,7 @@ module Pdfcrowd
 
             setProxy(nil, nil, nil, nil)
             setUseHttp(false)
-            setUserAgent('pdfcrowd_ruby_client/6.7.1 (https://pdfcrowd.com)')
+            setUserAgent('pdfcrowd_ruby_client/6.7.2 (https://pdfcrowd.com)')
 
             @retry_count = 1
             @converter_version = '24.04'
