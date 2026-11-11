@@ -57,7 +57,9 @@ module Pdfcrowd
           @message = error_match[3]
           @doc_link = error_match[4] || ''
       else
-          @http_code = http_code
+          # Normalize transport status codes to integers too (Net::HTTP#code
+          # is a string); a missing status stays nil.
+          @http_code = http_code && http_code.to_i
           @reason_code = -1
           @message = @error
           if @http_code
@@ -558,7 +560,7 @@ end
 module Pdfcrowd
     HOST = ENV["PDFCROWD_HOST"] || 'api.pdfcrowd.com'
     MULTIPART_BOUNDARY = '----------ThIs_Is_tHe_bOUnDary_$'
-    CLIENT_VERSION = '6.7.2'
+    CLIENT_VERSION = '6.7.3'
 
     class ConnectionHelper
         def initialize(user_name, api_key)
@@ -569,7 +571,7 @@ module Pdfcrowd
 
             setProxy(nil, nil, nil, nil)
             setUseHttp(false)
-            setUserAgent('pdfcrowd_ruby_client/6.7.2 (https://pdfcrowd.com)')
+            setUserAgent('pdfcrowd_ruby_client/6.7.3 (https://pdfcrowd.com)')
 
             @retry_count = 1
             @converter_version = '24.04'
@@ -718,7 +720,7 @@ module Pdfcrowd
                 begin
                     return exec_request(request, out_stream)
                 rescue Error => err
-                    if (err.getStatusCode() == '502' or err.getStatusCode() == '503') and @retry_count > @retry
+                    if [502, 503].include?(err.getStatusCode()) and @retry_count > @retry
                         @retry += 1
                         sleep(@retry * 0.1)
                     else

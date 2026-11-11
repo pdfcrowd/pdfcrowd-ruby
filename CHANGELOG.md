@@ -1,6 +1,11 @@
 Change Log
 ==========
 
+6.7.3
+-----
+
+- CHANGE: getStatusCode now returns an integer for transport errors such as 502 and 503, not a string; a missing status stays nil
+
 6.7.2
 -----
 
